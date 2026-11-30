@@ -5,6 +5,10 @@ Change Log
 All notable changes to this project will be documented in this file.
 This project adheres to `Semantic Versioning <http://semver.org/>`.
 
+2026-11-30
+**********
+* SKB-1389: Update ska-tango-archiver to 5.1.0-rc.2, which has a PVC for tango DB data to resolve problem of losing connection to pods when tango DB pod is restarted
+
 2026-11-26
 **********
 * MAP-575 & MAP-581:
