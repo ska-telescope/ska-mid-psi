@@ -30,28 +30,22 @@ persistentvolumeclaim/data-mid-cbf-hw-elastic-0          Bound    pvc-f787b95c-9
 
 On each of the Mid PSI nodes, execute the following steps.
 
-1. Stop and remove the existing version of filebeat:
-```
-docker stop filebeat && docker rm filebeat
-```
-
-2. (Optional) If there are significant changes between filebeat versions, it is a good idea to backup the existing filebeat.yml config file.
+1. (Optional) If there are significant changes between filebeat versions, it is a good idea to backup the existing filebeat.yml config file.
 ```
 sudo cp -p /etc/filebeat.yml /etc/filebeat.v<old-version>.yml
 ```
 
-3. Download the desired version of filebeat, for example version 9.5.7:
+2. Download the desired version of filebeat, for example version 9.5.7:
 ``` 
 docker pull docker.io/elastic/filebeat:9.5.7
 ```
 
-4. Confirm that the downloaded version of filebeat is running:
+3. Stop and remove the old version of filebeat:
 ```
-docker ps | grep filebeat
-49d5eb3ffb2b   elastic/filebeat:9.5.7   "/usr/bin/tini -- /u…"   About an hour ago   Up About an hour             filebeat
+docker stop filebeat && docker rm filebeat
 ```
 
-5. Start a new filebeat docker container:
+4. Start the new version of filebeat in a docker container:
 ```
 docker run -d --name filebeat \
 --restart unless-stopped \
@@ -70,9 +64,14 @@ elastic/filebeat:9.5.7 \
 filebeat -e --strict.perms=false
 ```
 
-6. Verify filebeat version and that filebeat is running without any errors:
+5. Confirm that the downloaded version of filebeat is running:
 ```
-docker exec filebeat filebeat version
+docker ps | grep filebeat
+49d5eb3ffb2b   elastic/filebeat:9.5.7   "/usr/bin/tini -- /u…"   About an hour ago   Up About an hour             filebeat
+```
+
+6. Verify that filebeat is running without any errors:
+```
 docker logs filebeat
 ```
 
@@ -136,4 +135,4 @@ curl -u elastic:${ELASTIC_PWD} -XPUT -H "Content-Type: application/json" \
      -d @${PIPELINE_FILE}
 ```
 
-Once the updated `PIPELINE_FILE` is injected into elastic search, the filebeat containers on each of the Mid PSI nodes must be stopped, removed, and recreated. Execute steps 1 and 5 from the Steps for Updating Filebeat above on each of the nodes.
+Once the updated `PIPELINE_FILE` is injected into elastic search, the filebeat containers on each of the Mid PSI nodes must be stopped, removed, and recreated. Execute steps 3 to 6 from the Steps for Updating Filebeat above on each of the nodes.
