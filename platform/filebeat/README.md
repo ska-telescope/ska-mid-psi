@@ -1,6 +1,6 @@
 # Filebeat
 
-Filebeat is a tool that collects, parses, and forwards log data from servers and/or containers to a centralized destination. At the Mid PSI, it runs inside a docker container on each of the worker nodes (rmdskadevdu012, rmdskadevdu013, rmdskadevdu014). 
+Filebeat is a tool that collects, parses, and forwards log data from servers and/or containers to a centralized destination. At the Mid PSI, it runs inside a docker container on each of the Mid PSI nodes (rmdskadevdu011, rmdskadevdu012, rmdskadevdu013, rmdskadevdu014). 
 
 ```
 $ docker ps | grep filebeat
@@ -28,7 +28,7 @@ persistentvolumeclaim/data-mid-cbf-hw-elastic-0          Bound    pvc-f787b95c-9
 
 ## Steps for Updating Filebeat
 
-On each of the Mid PSI worker nodes, execute the following steps.
+On each of the Mid PSI nodes, execute the following steps.
 
 1. Stop and remove the existing version of filebeat:
 ```
@@ -37,7 +37,7 @@ docker stop filebeat && docker rm filebeat
 
 2. (Optional) If there are significant changes between filebeat versions, it is a good idea to backup the existing filebeat.yml config file.
 ```
-sudo cp -p /etc/filebeat.yml /etc/filebeat.v<version>.yml
+sudo cp -p /etc/filebeat.yml /etc/filebeat.v<old-version>.yml
 ```
 
 3. Download the desired version of filebeat, for example version 9.5.7:
@@ -76,9 +76,9 @@ docker exec filebeat filebeat version
 docker logs filebeat
 ```
 
-## Common Issues 
+## Troubleshooting Common Issues 
 
-1. Elastic Search was updated and the role for cluster access was removed. In which case the filebeat logs will indicate something like this:
+1. Elastic Search was updated and the role for cluster access was removed, in which case the filebeat logs will indicate something like this:
 ```
 {"log.level":"error","@timestamp":"2026-12-10T21:33:41.444Z","log.logger":"publisher_pipeline_output","log.origin":{"function":"github.com/elastic/beats/v7/libbeat/publisher/pipeline.(*netClientWorker).run","file.name":"pipeline/client_worker.go","file.line":149},"message":"Failed to connect to backoff(elasticsearch(http://192.168.128.32:9200)): Connection marked as failed because the onConnect callback failed: error loading template: failed to load template: couldn't load template: 403 Forbidden: {\"error\":{\"root_cause\":[{\"type\":\"security_exception\",\"reason\":\"action [indices:admin/index_template/put] is unauthorized for user [filebeat_writer] with effective roles [filebeat_writer], this action is granted by the cluster privileges [manage_index_templates,manage,all]\"}],\"type\":\"security_exception\",\"reason\":\"action [indices:admin/index_template/put] is unauthorized for user [filebeat_writer] with effective roles [filebeat_writer], this action is granted by the cluster privileges [manage_index_templates,manage,all]\"},\"status\":403}. Response body: {\"error\":{\"root_cause\":[{\"type\":\"security_exception\",\"reason\":\"action [indices:admin/index_template/put] is unauthorized for user [filebeat_writer] with effective roles [filebeat_writer], this action is granted by the cluster privileges [manage_index_templates,manage,all]\"}],\"type\":\"security_exception\",\"reason\":\"action [indices:admin/index_template/put] is unauthorized for user [filebeat_writer] with effective roles [filebeat_writer], this action is granted by the cluster privileges [manage_index_templates,manage,all]\"},\"status\":403}","service.name":"filebeat","ecs.version":"1.6.0"}
 ```
@@ -120,8 +120,8 @@ https://gitlab.com/ska-telescope/sdi/ska-ser-ansible-collections/-/blob/main/ans
 The file ends in .j2, but it is a plain JSON with no template variables, so it can be used as is.
 
 This template looks for these fields:
-•	message, log and ska_message: it parses these with grok/json/kv and redacts secrets in them (password, token, api_key and similar patterns).
-•	container.labels: it redacts GitLab user metadata (GITLAB_USER_*) here.
+- message, log and ska_message: it parses these with grok/json/kv and redacts secrets in them (password, token, api_key and similar patterns).
+- container.labels: it redacts GitLab user metadata (GITLAB_USER_*) here.
 
 It can be updated from time to time, so if the version being used in the Mid PSI is out of date, retrieve it from the main branch of the URL provided above, save it to a temporary location, and follow the steps below to inject it into elastic search.
 
@@ -136,4 +136,4 @@ curl -u elastic:${ELASTIC_PWD} -XPUT -H "Content-Type: application/json" \
      -d @${PIPELINE_FILE}
 ```
 
-Once the updated `PIPELINE_FILE` is injected into elastic search, the filebeat containers on each of the worker nodes must be stopped, removed, and recreated. Execute step 1 and 5 from the Steps for Updating Filebeat above.
+Once the updated `PIPELINE_FILE` is injected into elastic search, the filebeat containers on each of the Mid PSI nodes must be stopped, removed, and recreated. Execute steps 1 and 5 from the Steps for Updating Filebeat above on each of the nodes.
