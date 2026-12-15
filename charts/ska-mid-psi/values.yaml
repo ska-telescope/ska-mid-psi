@@ -63,6 +63,7 @@ ska-mid-cbf-tdc-mcs:
   enabled: true
   global:
     minikube: false
+  signalVerificationVersion: 0.4.3
   deviceServers:
     tm-subarray-node:
       enabled: false
